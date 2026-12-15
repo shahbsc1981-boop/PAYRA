@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b08">
+<title>PAYRA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b08;color:#eaffef;font-family:Arial,sans-serif}
+header{height:65px;padding:17px 20px;background:#07130c;
+display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid #174b2a}
+.logo{font-size:25px;font-weight:bold;color:#39ef78;letter-spacing:2px}
+#auth{max-width:450px;margin:45px auto;padding:20px}
+.card{background:#0b1910;border:1px solid #174b2a;
+border-radius:17px;padding:17px;margin:12px 0}
+input{width:100%;padding:14px;margin:7px 0;background:#102419;
+border:1px solid #245c37;border-radius:10px;color:white;outline:none}
+button{border:0;border-radius:10px;padding:13px;background:#18c85b;
+color:#031309;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+.primary{width:100%;margin:7px 0}
+.secondary{background:#183b25;color:#baffcc}
+.hidden{display:none!important}
+main{max-width:850px;margin:auto;padding:12px 12px 100px}
+h2{font-size:21px}
+.muted{color:#83a991;font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.bottom{position:fixed;bottom:0;left:0;right:0;
+background:#07130c;border-top:1px solid #174b2a;
+display:flex;justify-content:space-around;padding:10px 2px;
+padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.nav{background:transparent;color:#8cac95;padding:8px 5px;
+font-size:12px;flex:1}
+.nav.active{color:#3dff82}
+.nav span{display:block;font-size:20px;margin-bottom:4px}
+.user{padding:13px;background:#102419;border-radius:10px;
+margin:8px 0;cursor:pointer}
+#messages{height:48vh;overflow:auto;background:#07130c;
+border-radius:12px;padding:10px}
+.msg{background:#173c25;padding:10px 13px;border-radius:13px;
+margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#087d3b;margin-left:auto}
+.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.game{background:linear-gradient(145deg,#123b24,#07150c);
+border:1px solid #277542;border-radius:16px;padding:17px;
+min-height:130px}
+.game .emoji{font-size:32px}
+.game h3{margin:10px 0 5px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);
+gap:8px;max-width:330px;margin:20px auto}
+.cell{height:95px;font-size:34px;background:#123b24;color:#54ff91;
+border:1px solid #287a43}
+#status{text-align:center;color:#8cffae}
+.points{font-size:30px;color:#3dff82;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">PAYRA</div>
+<div id="headerUser" class="muted">Welcome</div>
+</header>
+
+<section id="auth">
+<div class="card">
+<h2>Welcome to PAYRA</h2>
+<p class="muted">Connect with friends. Play together.</p>
+<h3>Create Account</h3>
+<input id="name" placeholder="Your name">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password (6+ characters)">
+<button class="primary" id="signup">Create Account</button>
+<hr style="border-color:#174b2a">
+<h3>Login</h3>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button class="primary" id="login">Login</button>
+<button class="primary secondary" id="reset">Forgot Password?</button>
+<p id="authMsg" class="muted"></p>
+</div>
+</section>
+
+<div id="app" class="hidden">
+<main>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>Good day! 🌿</h2>
+<p class="muted">Welcome to your PAYRA space.</p>
+<h3>Messages</h3>
+<p>বন্ধুদের খুঁজে বের করো এবং কথা বলো।</p>
+<button class="primary" onclick="showPage('chats')">Open Messages</button>
+</div>
+<div class="card">
+<h2>🎮 Gaming Zone</h2>
+<p class="muted">Play games and challenge your friends.</p>
+<button class="primary" onclick="showPage('games')">Explore Games</button>
+</div>
+</section>
+
+<section id="chats" class="page">
+<div class="card">
+<h2>Messages</h2>
+<input id="search" placeholder="Search people by name">
+<div id="users"></div>
+</div>
+<div class="card">
+<h3 id="chatTitle">Your Conversation</h3>
+<div id="messages"></div>
+<input id="messageInput" placeholder="Write a message...">
+<button class="primary" id="send">Send Message</button>
+</div>
+</section>
+
+<section id="games" class="page">
+<div class="card">
+<h2>🎮 PAYRA Gaming Zone</h2>
+<p class="muted">Choose your game. Enjoy the challenge.</p>
+<div class="points"><span id="points">0</span> XP</div>
+<p class="muted">Your demo points</p>
+</div>
+<div class="game-grid">
+<div class="game" onclick="startTicTacToe()">
+<div class="emoji">⭕</div><h3>Tic-Tac-Toe</h3>
+<p class="muted">Classic two-player game</p>
+</div>
+<div class="game" onclick="comingSoon('Chess')">
+<div class="emoji">♟️</div><h3>Chess</h3>
+<p class="muted">Strategy and skill</p>
+</div>
+<div class="game" onclick="comingSoon('Checkers')">
+<div class="emoji">🔴</div><h3>Checkers</h3>
+<p class="muted">Think ahead and win</p>
+</div>
+<div class="game" onclick="comingSoon('Friend Challenge')">
+<div class="emoji">🏆</div><h3>Challenge Friends</h3>
+<p class="muted">Play with your friends</p>
+</div>
+</div>
+<div id="ticGame" class="card hidden">
+<h2>Tic-Tac-Toe</h2>
+<div id="status">New Game চাপো</div>
+<div id="board">
+<button class="cell" data-i="0"></button>
+<button class="cell" data-i="1"></button>
+<button class="cell" data-i="2"></button>
+<button class="cell" data-i="3"></button>
+<button class="cell" data-i="4"></button>
+<button class="cell" data-i="5"></button>
+<button class="cell" data-i="6"></button>
+<button class="cell" data-i="7"></button>
+<button class="cell" data-i="8"></button>
+</div>
+<button class="primary" id="newGame">New Game</button>
+<button class="primary secondary" onclick="document.getElementById('ticGame').classList.add('hidden')">Close Game</button>
+</div>
+<div class="card">
+<h2>🏆 Leaderboard</h2>
+<p class="muted">অনলাইন Ranking এখনো যুক্ত করা হয়নি।</p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card">
+<h2>My Profile</h2>
+<h3 id="profileName"></h3>
+<p id="profileEmail" class="muted"></p>
+<p>PAYRA Member</p>
+<button class="primary secondary" id="logout">Logout</button>
+</div>
+</section>
+
+</main>
+
+<nav class="bottom">
+<button class="nav active" data-page="home"><span>⌂</span>Home</button>
+<button class="nav" data-page="chats"><span>✉</span>Chats</button>
+<button class="nav" data-page="games"><span>🎮</span>Games</button>
+<button class="nav" data-page="profile"><span>♙</span>Profile</button>
+</nav>
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,sendEmailVerification,
+ sendPasswordResetEmail,onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,doc,setDoc,getDoc,collection,
+ getDocs,addDoc,onSnapshot,query,orderBy,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCBV5FBAQTmBbaY_1clia5O7WmM_bck9Uo",
+  authDomain: "hf-connect-f4093.firebaseapp.com",
+  projectId: "hf-connect-f4093",
+  storageBucket: "hf-connect-f4093.firebasestorage.app",
+  messagingSenderId: "825705190095",
+  appId: "1:825705190095:web:e4daa1db1c83769be41dba",
+  measurementId: "G-2PZKGM58DS"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let activeChat=null;
+let stopMessages=null;
+
+function message(t){$("authMsg").textContent=t;}
+
+window.showPage=function(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+};
+
+document.querySelectorAll(".nav").forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
+
+$("signup").onclick=async()=>{
+ try{
+  const name=$("name").value.trim();
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+  if(!name||!email||password.length<6){
+   message("নাম, ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।");
+   return;
+  }
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await setDoc(doc(db,"profiles",result.user.uid),{
+   name:name,createdAt:serverTimestamp()
+  });
+  await sendEmailVerification(result.user);
+  await signOut(auth);
+  message("Verification email পাঠানো হয়েছে। ইমেইল Verify করে Login করো।");
+ }catch(e){message(e.message);}
+};
+
+$("login").onclick=async()=>{
+ try{
+  const result=await signInWithEmailAndPassword(
+   auth,$("loginEmail").value.trim(),
+   $("loginPassword").value
+  );
+  await result.user.reload();
+  if(!result.user.emailVerified){
+   message("আগে ইমেইল Verify করো।");
+   await signOut(auth);
+  }
+ }catch(e){message(e.message);}
+};
+
+$("reset").onclick=async()=>{
+ try{
+  const email=$("loginEmail").value.trim();
+  if(!email){message("আগে Login-এর Email লিখো।");return;}
+  await sendPasswordResetEmail(auth,email);
+  message("Password reset email পাঠানো হয়েছে।");
+ }catch(e){message(e.message);}
+};
+
+onAuthStateChanged(auth,async user=>{
+ if(user){
+  await user.reload();
+  if(!user.emailVerified){
+   $("auth").classList.remove("hidden");
+   $("app").classList.add("hidden");
+   return;
+  }
+  currentUser=user;
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("headerUser").textContent="Online";
+  $("profileEmail").textContent=user.email;
+  const p=await getDoc(doc(db,"profiles",user.uid));
+  $("profileName").textContent=p.exists()?p.data().name:"PAYRA Member";
+ }else{
+  currentUser=null;
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  if(stopMessages)stopMessages();
+ }
+});
+
+$("logout").onclick=()=>signOut(auth);
+
+$("search").oninput=async()=>{
+ const term=$("search").value.trim().toLowerCase();
+ $("users").innerHTML="";
+ if(!term||!currentUser)return;
+ try{
+  const snap=await getDocs(collection(db,"profiles"));
+  snap.forEach(item=>{
+   const p=item.data();
+   if(item.id!==currentUser.uid&&(p.name||"").toLowerCase().includes(term)){
+    const div=document.createElement("div");
+    div.className="user";
+    div.textContent=p.name+" — Message";
+    div.onclick=()=>openChat(item.id,p.name);
+    $("users").appendChild(div);
+   }
+  });
+ }catch(e){$("users").textContent=e.message;}
+};
+
+async function openChat(otherUid,name){
+ try{
+  const members=[currentUser.uid,otherUid].sort();
+  const chatId=members.join("_");
+  const ref=doc(db,"chats",chatId);
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+   await setDoc(ref,{members,createdAt:serverTimestamp()});
+  }
+  activeChat=chatId;
+  $("chatTitle").textContent="Chat with "+name;
+  $("messages").innerHTML="";
+  showPage("chats");
+  if(stopMessages)stopMessages();
+
+  const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+  stopMessages=onSnapshot(q,s=>{
+   $("messages").innerHTML="";
+   s.forEach(item=>{
+    const m=item.data();
+    const div=document.createElement("div");
+    div.className="msg "+(m.sender===currentUser.uid?"mine":"");
+    div.textContent=m.text;
+    $("messages").appendChild(div);
+   });
+   $("messages").scrollTop=$("messages").scrollHeight;
+  });
+ }catch(e){alert(e.message);}
+}
+
+$("send").onclick=async()=>{
+ const text=$("messageInput").value.trim();
+ if(!text||!activeChat||!currentUser)return;
+ try{
+  await addDoc(collection(db,"chats",activeChat,"messages"),{
+   text,sender:currentUser.uid,createdAt:serverTimestamp()
+  });
+  $("messageInput").value="";
+ }catch(e){alert(e.message);}
+};
+
+// Tic-Tac-Toe demo
+let cells=Array(9).fill("");
+let turn="X",finished=true;
+let points=Number(localStorage.getItem("payraDemoPoints")||0);
+$("points").textContent=points;
+
+window.startTicTacToe=()=>{
+ $("ticGame").classList.remove("hidden");
+ newGame();
+};
+
+window.comingSoon=name=>alert(name+" গেমটি পরবর্তী সংস্করণে যোগ হবে।");
+
+function newGame(){
+ cells=Array(9).fill("");
+ turn="X";
+ finished=false;
+ document.querySelectorAll(".cell").forEach(b=>b.textContent="");
+ $("status").textContent="Player X-এর পালা";
+}
+const wins=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+document.querySelectorAll(".cell").forEach(b=>{
+ b.onclick=()=>{
+  const i=Number(b.dataset.i);
+  if(finished||cells[i]||!currentUser)return;
+  cells[i]=turn;
+  b.textContent=turn;
+  if(wins.some(line=>line.every(n=>cells[n]===turn))){
+   finished=true;
+   $("status").textContent=turn+" জিতেছে!";
+   if(turn==="X"){
+    points+=10;
+    localStorage.setItem("payraDemoPoints",points);
+    $("points").textContent=points;
+   }
+   return;
+  }
+  if(cells.every(Boolean)){
+   finished=true;
+   $("status").textContent="Draw!";
+   return;
+  }
+  turn=turn==="X"?"O":"X";
+  $("status").textContent="Player "+turn+"-এর পালা";
+ };
+});
+$("newGame").onclick=()=>{
+ if(!currentUser){alert("আগে Login করো");return;}
+ newGame();
+};
+</script>
+</body>
+</html>
